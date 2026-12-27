@@ -10,6 +10,8 @@ Filter SAM file for soft and hard clipped alignments
 
 ## Introduction
 
+<img src="samclip-logo.jpg" alt="samclip logo" width="256" align="right" />
+
 Most short read aligners perform 
 [*local alignment*](https://en.wikipedia.org/wiki/Sequence_alignment#Global_and_local_alignments)
 of reads to the reference genome.
