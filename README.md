@@ -13,7 +13,7 @@ Filter SAM file for soft and hard clipped alignments
 Most short read aligners perform 
 [*local alignment*](https://en.wikipedia.org/wiki/Sequence_alignment#Global_and_local_alignments)
 of reads to the reference genome.
-Examples includes `bwa mem`, `minimap2`, and `bowtie2` (unless in `--end-to-end` mode).
+Examples include `bwa mem`, `minimap2`, and `bowtie2` (unless in `--end-to-end` mode).
 This means the *ends* of the read may not be part of the best alignment.
 
 This can be caused by:
@@ -24,7 +24,7 @@ This can be caused by:
 
 Read aligners output a [SAM file](https://en.wikipedia.org/wiki/SAM_(file_format)).
 Column 6 in this format stores the 
-[CIGAR string](https://www.drive5.com/usearch/manual/cigar.html).
+[CIGAR string](https://www.drive5.com/usearch/manual/cigar.html),
 which describes which parts of the read aligned and which didn't.
 The unaligned ends of the read can be "soft" or "hard" clipped, 
 denoted with `S` and `H` at each end of the CIGAR string. 
@@ -42,7 +42,7 @@ Some examples of a 100bp aligned read:
 
 One may wish to remove these alignments to avoid downstream problems.
 In particular, `samclip` was designed to remove clipped alignments
-to improve variant calling, by removing suspicious local aligments
+to improve variant calling, by removing suspicious local alignments
 causing false positives near structural variation. However, it does
 keep them if they hit the ends of contigs, which is particularly
 important given the lower coverage often observed at those locations.
@@ -58,7 +58,7 @@ or higher. It only uses core modules, so no CPAN needed.
 ```
 ### Direct script download
 ```
-% cd $HOME/.local/bim # choose a folder in your $PATH
+% cd $HOME/.local/bin # choose a folder in your $PATH
 % wget https://raw.githubusercontent.com/tseemann/samclip/master/samclip
 % chmod +x samclip
 ```
@@ -72,7 +72,7 @@ or higher. It only uses core modules, so no CPAN needed.
 
 ```
 % ./samclip --version
-samclip 0.4.1
+samclip 0.4.0
 
 % ./samclip --help
 SYNOPSIS
@@ -100,7 +100,7 @@ HOMEPAGE
 
 % samclip --ref ref.fa in1.sam in2.sam > out.sam
 
-# the -h is to emsure the SAM header is included
+# the -h is to ensure the SAM header is included
 % samtools view -h in.bam | samclip --ref ref.fa | samtools sort > out.bam
 
 % bwa mem ref.fa R1.fq R2.fq | samclip --ref ref.fa | samtools sort > out.bam 
@@ -110,7 +110,7 @@ HOMEPAGE
 
 * `--ref FILE` should be a FASTA file indexed with `samtools faidx FILE`
 * `--max INTEGER` is the maximum soft+hard clipping to allow, use 0 to reject all bar contig edges
-* `--invert` will output the records that would have clipped and discard the good ones
+* `--invert` will output the records that would have been clipped and discard the good ones
 * `--progress N` will print a progress message every N records it processes, use 0 to disable
 * `--debug` is verbose debugging information for testing purposes
 
