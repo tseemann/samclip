@@ -81,7 +81,7 @@ AUTHOR
   Torsten Seemann (@torstenseemann)
 USAGE
   % samclip --ref ref.fa < in.sam > out.sam
-  % minimap2 ref.fa R1.fq R2.fq | samclip --ref ref.fa | samtools sort > out.bam
+  % minimap2 ref.fa R1.fq R2.fq | samclip --ref ref.fa | samtools fixmate - - | samtools sort > out.bam
 OPTIONS
   --help         This help
   --version      Print version and exit
@@ -100,11 +100,13 @@ HOMEPAGE
 
 % samclip --ref ref.fa in1.sam in2.sam > out.sam
 
-# the -h is to ensure the SAM header is included
-% samtools view -h in.bam | samclip --ref ref.fa | samtools sort > out.bam
+# the -h is to ensure the SAM header is included (name-sort before fixmate for paired-end BAMs)
+% samtools sort -n in.bam | samtools view -h | samclip --ref ref.fa | samtools fixmate - - | samtools sort > out.bam
 
-% bwa mem ref.fa R1.fq R2.fq | samclip --ref ref.fa | samtools sort > out.bam 
+% bwa mem ref.fa R1.fq R2.fq | samclip --ref ref.fa | samtools fixmate - - | samtools sort > out.bam
 ```
+
+> **Note for paired-end reads:** `samclip` filters alignments one record at a time. When one read of a pair is dropped, its surviving mate retains stale paired-end flags (e.g. proper pair `0x2`, mate unmapped `0x8`) and mate coordinates (`RNEXT`/`PNEXT`/`TLEN`). Always pipe name-grouped output (such as direct output from `bwa mem` or `minimap2`, or after `samtools sort -n` / `samtools collate`) through `samtools fixmate` before coordinate sorting.
 
 ## Options
 

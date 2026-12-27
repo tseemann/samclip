@@ -50,7 +50,7 @@ sub usage {
     "AUTHOR\n  $AUTHOR\n",
     "USAGE\n",
     "  % samclip --ref ref.fa < in.sam > out.sam\n",
-    "  % minimap2 ref.fa R1.fq R2.fq | samclip --ref ref.fa | samtools sort > out.bam\n",
+    "  % minimap2 ref.fa R1.fq R2.fq | samclip --ref ref.fa | samtools fixmate - - | samtools sort > out.bam\n",
     "OPTIONS\n",
     "  --help         This help\n",
     "  --version      Print version and exit\n",
