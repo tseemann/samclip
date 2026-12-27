@@ -93,3 +93,69 @@ setup() {
   [[ "$output" =~ "SN:contig03" ]]
   [[ "$output" =~ "Processed 200 records" ]]
 }
+@test "Parameter --progress 0 disables progress" {
+  run -0 $exe --progress 0 test.sam
+  [[ ! "$output" =~ "Processed" ]]
+}
+@test "Negative --max" {
+  run ! $exe --max -1 /dev/null
+  [[ "$output" =~ "ERROR" ]]
+}
+@test "Direct .fai path in --ref" {
+  run -0 $bin --ref test.fna.fai test.sam
+  [[ "$output" =~ "Found 4 seq" ]]
+  [[ "$output" =~ "SAM records 249" ]]
+}
+@test "Multiple SAM input files" {
+  run -0 $exe test.sam test.sam
+  [[ "$output" =~ "SAM records 498" ]]
+}
+
+make_sam() {
+  local pos=$1 cigar=$2 seq=${3:-*}
+  printf '@SQ\tSN:contig01\tLN:560\nr1\t0\tcontig01\t%s\t60\t%s\t*\t0\t0\t%s\t*\n' "$pos" "$cigar" "$seq"
+}
+
+count_kept() {
+  $exe "$@" 2>/dev/null | grep -cv '^@' || true
+}
+
+@test "Parameter --max exact boundary" {
+  [[ $(make_sam 100 5S50M | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 100 6S50M | count_kept --max 5) -eq 0 ]]
+  [[ $(make_sam 100 50M5S | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 100 50M6S | count_kept --max 5) -eq 0 ]]
+}
+@test "Hard and combined H+S clips" {
+  [[ $(make_sam 100 5H50M   | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 100 6H50M   | count_kept --max 5) -eq 0 ]]
+  [[ $(make_sam 100 2H3S50M | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 100 3H3S50M | count_kept --max 5) -eq 0 ]]
+  [[ $(make_sam 100 50M2S3H | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 100 50M3S3H | count_kept --max 5) -eq 0 ]]
+}
+@test "Contig start and end boundaries" {
+  # left edge: start <= 1 + L (11 <= 11 kept; 12 > 11 dropped)
+  [[ $(make_sam 11 10S50M | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 12 10S50M | count_kept --max 5) -eq 0 ]]
+  # right edge on contig01 (len=560): end >= 560 - R (550 >= 550 kept; 549 < 550 dropped)
+  [[ $(make_sam 501 50M10S | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 500 50M10S | count_kept --max 5) -eq 0 ]]
+}
+@test "Contig end with indels and SEQ=*" {
+  # ref-consuming ops in 20M5D20M10I10=5X10S = 20+5+20+10+5 = 60bp
+  # POS=496 -> end=555 >= 560-10 (kept); POS=480 -> end=539 < 550 (dropped)
+  [[ $(make_sam 496 20M5D20M10I10=5X10S '*' | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 480 20M5D20M10I10=5X10S '*' | count_kept --max 5) -eq 0 ]]
+}
+@test "Unmapped reads pass through" {
+  local unmapped=$'@SQ\tSN:contig01\tLN:560\nr1\t4\t*\t0\t0\t*\t*\t0\t0\tACGT\t*\n'
+  [[ $(printf '%s' "$unmapped" | count_kept --max 0) -eq 1 ]]
+  [[ $(printf '%s' "$unmapped" | count_kept --invert --max 0) -eq 0 ]]
+}
+@test "Parameter --debug" {
+  run -0 bash -c "printf '@SQ\tSN:contig01\tLN:560\nr1\t0\tcontig01\t100\t60\t20S30M\t*\t0\t0\t*\t*\n' | $exe --debug --max 5"
+  [[ "$output" =~ "BAD!" ]]
+  run -0 bash -c "printf '@SQ\tSN:contig01\tLN:560\nr1\t0\tcontig01\t100\t60\t3S30M\t*\t0\t0\t*\t*\n' | $exe --debug --max 5"
+  [[ "$output" =~ "GOOD" ]]
+}
