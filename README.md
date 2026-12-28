@@ -88,7 +88,8 @@ OPTIONS
   --help         This help
   --version      Print version and exit
   --ref FASTA    Reference genome - needs FASTA.fai index
-  --max NUM      Maximum clip length to allow (default=5)
+  --max NUM      Maximum clip length to allow per end (default=5)
+  --total        Apply --max to total clip length across both ends
   --invert       Output rejected SAM lines and ignore good ones
   --debug        Print verbose debug info to stderr
   --progress N   Print progress every NUM records (default=100000,none=0)
@@ -113,7 +114,8 @@ HOMEPAGE
 ## Options
 
 * `--ref FILE` should be a FASTA file indexed with `samtools faidx FILE`
-* `--max INTEGER` is the maximum soft+hard clipping to allow, use 0 to reject all bar contig edges
+* `--max INTEGER` is the maximum soft+hard clipping to allow per end, use 0 to reject all bar contig edges
+* `--total` applies `--max` to the combined left + right clip length (`L + R > --max`) rather than each end independently
 * `--invert` will output the records that would have been clipped and discard the good ones
 * `--progress N` will print a progress message every N records it processes, use 0 to disable
 * `--debug` is verbose debugging information for testing purposes

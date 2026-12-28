@@ -159,3 +159,16 @@ count_kept() {
   run -0 bash -c "printf '@SQ\tSN:contig01\tLN:560\nr1\t0\tcontig01\t100\t60\t3S30M\t*\t0\t0\t*\t*\n' | $exe --debug --max 5"
   [[ "$output" =~ "GOOD" ]]
 }
+@test "Parameter --total" {
+  # 3S50M3S: L=3 R=3 -> kept per-end with --max 5, rejected with --total (L+R=6)
+  [[ $(make_sam 100 3S50M3S | count_kept --max 5) -eq 1 ]]
+  [[ $(make_sam 100 3S50M3S | count_kept --max 5 --total) -eq 0 ]]
+  # 2S50M3S: L+R=5 <= 5 -> kept with --total
+  [[ $(make_sam 100 2S50M3S | count_kept --max 5 --total) -eq 1 ]]
+  # issue #12 example: 229S39M183S at POS=300 (mid-contig) with --max 250 -> kept per-end, rejected with --total (412 > 250)
+  [[ $(make_sam 300 229S39M183S | count_kept --max 250) -eq 1 ]]
+  [[ $(make_sam 300 229S39M183S | count_kept --max 250 --total) -eq 0 ]]
+  # contig edge still zeroes overhanging end before summing
+  [[ $(make_sam 1 10S50M4S | count_kept --max 5 --total) -eq 1 ]]
+  [[ $(make_sam 1 10S50M6S | count_kept --max 5 --total) -eq 0 ]]
+}
