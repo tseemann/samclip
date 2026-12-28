@@ -20,7 +20,7 @@ use Data::Dumper;
 # globals
 
 my $EXE = basename($0);
-my $VERSION = "0.4.0";
+my $VERSION = "1.0.0";
 my $AUTHOR = 'Torsten Seemann (@torstenseemann)';
 my $HOMEPAGE = "https://github.com/tseemann/samclip";
 

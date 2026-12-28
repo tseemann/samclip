@@ -74,7 +74,7 @@ or higher. It only uses core modules, so no CPAN needed.
 
 ```
 % ./samclip --version
-samclip 0.4.0
+samclip 1.0.0
 
 % ./samclip --help
 SYNOPSIS
